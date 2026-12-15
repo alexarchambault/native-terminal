@@ -23,24 +23,24 @@ GraalVM native images.
 
 sbt:
 ```scala
-libraryDependencies += "io.github.alexarchambault.native-terminal" % "native-terminal" % "0.0.9.1"
+libraryDependencies += "io.github.alexarchambault.native-terminal" % "native-terminal" % "0.1.0"
 ```
 
 Mill:
 ```scala
 def mvnDeps = Seq(
-  mvn"io.github.alexarchambault.native-terminal:native-terminal:0.0.9.1"
+  mvn"io.github.alexarchambault.native-terminal:native-terminal:0.1.0"
 )
 ```
 
 Scala CLI:
 ```scala
-//> using dep io.github.alexarchambault.native-terminal:native-terminal:0.0.9.1
+//> using dep io.github.alexarchambault.native-terminal:native-terminal:0.1.0
 ```
 
 Gradle:
 ```kotlin
-implementation("io.github.alexarchambault.native-terminal:native-terminal:0.0.9.1")
+implementation("io.github.alexarchambault.native-terminal:native-terminal:0.1.0")
 ```
 
 Maven:
@@ -48,11 +48,23 @@ Maven:
 <dependency>
   <groupId>io.github.alexarchambault.native-terminal</groupId>
   <artifactId>native-terminal</artifactId>
-  <version>0.0.9.1</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 The latest version is [![Maven Central](https://img.shields.io/maven-central/v/io.github.alexarchambault.native-terminal/native-terminal.svg)](https://central.sonatype.com/artifact/io.github.alexarchambault.native-terminal/native-terminal).
+
+### Upgrading from 0.0.x
+
+From 0.1.0 onwards, `native-terminal` is the only module published. Former modules were
+merged into it, or dropped:
+- `native-terminal-graalvm`: its GraalVM native image substitutions now ship in `native-terminal`
+  (see [GraalVM native images](#graalvm-native-images)). Remove it from your dependencies.
+- `native-terminal-fallbacks`: this was an empty artifact, kept for compatibility. `TerminalScriptFallbacks`
+  lives in `native-terminal` (see [Fallbacks running external processes](#fallbacks-running-external-processes)).
+  Remove it from your dependencies.
+- `native-terminal-no-ffm`: this was the same as `native-terminal`, minus the [FFM-based implementation](#jdk-22-and-later)
+  used on JDK 22 and later. Depend on `native-terminal` instead.
 
 ## Usage
 
@@ -112,7 +124,8 @@ querying the terminal size is made.
 
 Windows has no WINCH signal. There, `TerminalSizeCache` starts a daemon thread that polls the terminal
 size (every 250 ms by default; set the `native-terminal.windows.size-poll-interval` Java property to
-change that, in milliseconds), and invalidates the cached terminal size when it changes.
+change that, in milliseconds), and invalidates the cached terminal size when it changes. Versions up to
+0.1.0 don't do that: on Windows, their `TerminalSizeCache#getSize()` calls `NativeTerminal.getSize()` every time.
 
 If the WINCH signal handler can't be set up (if the WINCH signal is already used by the JVM, for example),
 the cached size is never invalidated. Errors setting up the handler are ignored by default. Pass a callback
@@ -205,7 +218,7 @@ $ out/native/test/ttyCheckNativeImage.dest/tty-check
 Up to GraalVM 24, pass `-H:+UnlockExperimentalVMOptions -H:+ForeignAPISupport` after the GraalVM
 id, for the FFM classes to work.
 
-The published version is computed from git tags. Pushing a `v*` tag (like `v0.0.10`) makes the CI
+The published version is computed from git tags. Pushing a `v*` tag (like `v0.1.1`) makes the CI
 publish that version to Maven Central. Pushes to `main` publish snapshots.
 
 ## License
